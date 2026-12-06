@@ -1,147 +1,202 @@
-<h1>Usuários</h1>
+<header class="pagina-cabecalho">
+  <div>
+    <h1>Usuários</h1>
+    <p class="subtitulo">Leitores cadastrados, livros em mãos e pendências de cada um.</p>
+  </div>
+  @if (!formularioAberto()) {
+    <button (click)="formularioAberto.set(true)"><app-icone nome="mais" [tamanho]="16" /> Novo usuário</button>
+  }
+</header>
 
 <app-avisos [avisos]="avisos" />
 
-<section class="card">
-  <h2>Novo usuário</h2>
-  <form class="linha" (ngSubmit)="cadastrar()">
-    <label>
-      Nome
-      <input name="nome" [(ngModel)]="novo.nome" required />
-    </label>
-    <label>
-      E-mail
-      <input name="email" type="email" [(ngModel)]="novo.email" required />
-    </label>
-    <button type="submit">Cadastrar</button>
-  </form>
-</section>
+@if (formularioAberto()) {
+  <section class="card">
+    <div class="card-cabecalho">
+      <div>
+        <h2>Novo usuário</h2>
+        <p>O usuário já nasce ativo e pode pegar livros emprestados.</p>
+      </div>
+    </div>
+    <form class="card-conteudo" (ngSubmit)="cadastrar()">
+      <div class="campos">
+        <label>
+          Nome
+          <input name="nome" [(ngModel)]="novo.nome" required placeholder="Nome completo" />
+        </label>
+        <label>
+          E-mail
+          <input name="email" type="email" [(ngModel)]="novo.email" required placeholder="nome@email.com" />
+        </label>
+      </div>
+      <div class="acoes-formulario">
+        <button type="button" class="secundario" (click)="formularioAberto.set(false)">Cancelar</button>
+        <button type="submit">Cadastrar usuário</button>
+      </div>
+    </form>
+  </section>
+}
 
 @if (situacao(); as situacao) {
   <section class="card">
-    <div class="cabecalho-card">
-      <h2>Situação de {{ situacao.usuario.nome }}</h2>
-      <button class="secundario pequeno" (click)="fecharSituacao()">Fechar</button>
+    <div class="card-cabecalho">
+      <div class="pessoa">
+        <span class="avatar">{{ iniciais(situacao.usuario.nome) }}</span>
+        <div class="celula-principal">
+          <strong>{{ situacao.usuario.nome }}</strong>
+          <span>{{ situacao.usuario.email }}</span>
+        </div>
+      </div>
+      <button class="fantasma pequeno" (click)="fecharSituacao()">Fechar</button>
     </div>
 
-    <div class="resumo">
-      <span>{{ situacao.usuario.email }}</span>
-      <span>Multas pendentes: <strong>{{ situacao.totalMultasPendentes | currency }}</strong></span>
-      <span>Multa prevista se devolver hoje: <strong>{{ situacao.multaPrevista | currency }}</strong></span>
+    <div class="situacao-status">
+      @if (situacao.podeEmprestar) {
+        <span class="tag DISPONIVEL">Pode pegar livros emprestados</span>
+      } @else {
+        <span class="tag EM_ATRASO">Bloqueado para empréstimos</span>
+        <ul class="impedimentos">
+          @for (impedimento of situacao.impedimentos; track impedimento) {
+            <li>{{ impedimento }}</li>
+          }
+        </ul>
+      }
     </div>
 
-    @if (situacao.podeEmprestar) {
-      <p><span class="tag DISPONIVEL">Pode pegar livros emprestados</span></p>
-    } @else {
-      <p><span class="tag EM_ATRASO">Não pode pegar livros emprestados</span></p>
-      <ul class="impedimentos">
-        @for (impedimento of situacao.impedimentos; track impedimento) {
-          <li>{{ impedimento }}</li>
-        }
-      </ul>
-    }
+    <div class="indicadores card-conteudo sem-margem">
+      <div>
+        <div class="indicador-topo">Livros em mãos</div>
+        <div class="indicador-valor">{{ situacao.emprestimosEmAberto.length }} <small class="detalhe">de 3</small></div>
+      </div>
+      <div>
+        <div class="indicador-topo">Multas pendentes</div>
+        <div class="indicador-valor">{{ situacao.totalMultasPendentes | currency }}</div>
+      </div>
+      <div>
+        <div class="indicador-topo">Multa prevista se devolver hoje</div>
+        <div class="indicador-valor">{{ situacao.multaPrevista | currency }}</div>
+      </div>
+    </div>
 
-    <h3>Livros em mãos</h3>
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Livro</th>
-          <th scope="col">Retirada</th>
-          <th scope="col">Devolver até</th>
-          <th scope="col">Situação</th>
-          <th scope="col">Multa prevista</th>
-          <th scope="col"><span class="sr-only">Ações</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (emprestimo of situacao.emprestimosEmAberto; track emprestimo.id) {
+    <h3 class="secao-titulo">Livros em mãos</h3>
+    <div class="tabela-container">
+      <table>
+        <thead>
           <tr>
-            <td>{{ emprestimo.livroTitulo }}</td>
-            <td>{{ emprestimo.dataRetirada | date: 'dd/MM/yyyy' }}</td>
-            <td>{{ emprestimo.dataPrevistaDevolucao | date: 'dd/MM/yyyy' }}</td>
-            <td>
-              <span class="tag" [class]="emprestimo.situacao">{{ emprestimo.situacao | rotulo }}</span>
-              @if (emprestimo.diasAtraso > 0) {
-                <small> {{ emprestimo.diasAtraso }} dia(s)</small>
-              }
-            </td>
-            <td class="numero">{{ emprestimo.multa | currency }}</td>
-            <td class="acoes">
-              <button class="secundario pequeno" (click)="renovar(emprestimo)">Renovar</button>
-              <button class="pequeno" (click)="devolver(emprestimo)">Devolver</button>
-            </td>
+            <th scope="col">Livro</th>
+            <th scope="col">Devolver até</th>
+            <th scope="col">Situação</th>
+            <th scope="col" class="numero">Multa prevista</th>
+            <th scope="col"><span class="sr-only">Ações</span></th>
           </tr>
-        } @empty {
-          <tr>
-            <td colspan="6" class="vazio">Nenhum livro em mãos</td>
-          </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (emprestimo of situacao.emprestimosEmAberto; track emprestimo.id) {
+            <tr>
+              <td>
+                <div class="celula-principal">
+                  <strong>{{ emprestimo.livroTitulo }}</strong>
+                  <span>Retirado em {{ emprestimo.dataRetirada | date: 'dd/MM/yyyy' }}</span>
+                </div>
+              </td>
+              <td>{{ emprestimo.dataPrevistaDevolucao | date: 'dd/MM/yyyy' }}</td>
+              <td>
+                <span class="tag" [class]="emprestimo.situacao">{{ emprestimo.situacao | rotulo }}</span>
+                @if (emprestimo.diasAtraso > 0) {
+                  <span class="detalhe atraso">{{ emprestimo.diasAtraso }} dia(s)</span>
+                }
+              </td>
+              <td class="numero">{{ emprestimo.multa | currency }}</td>
+              <td class="acoes">
+                <button class="secundario pequeno" (click)="renovar(emprestimo)">Renovar</button>
+                <button class="pequeno" (click)="devolver(emprestimo)">Devolver</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="vazio">Nenhum livro em mãos</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
 
-    <h3>Multas pendentes</h3>
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Livro</th>
-          <th scope="col">Gerada em</th>
-          <th scope="col">Valor</th>
-          <th scope="col"><span class="sr-only">Ações</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (multa of situacao.multasPendentes; track multa.id) {
+    <h3 class="secao-titulo">Multas pendentes</h3>
+    <div class="tabela-container">
+      <table>
+        <thead>
           <tr>
-            <td>{{ multa.livroTitulo }}</td>
-            <td>{{ multa.dataGeracao | date: 'dd/MM/yyyy' }}</td>
-            <td class="numero">{{ multa.valor | currency }}</td>
-            <td class="acoes">
-              <button class="pequeno" (click)="pagar(multa)">Registrar pagamento</button>
-            </td>
+            <th scope="col">Livro</th>
+            <th scope="col">Gerada em</th>
+            <th scope="col" class="numero">Valor</th>
+            <th scope="col"><span class="sr-only">Ações</span></th>
           </tr>
-        } @empty {
-          <tr>
-            <td colspan="4" class="vazio">Nenhuma multa pendente</td>
-          </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (multa of situacao.multasPendentes; track multa.id) {
+            <tr>
+              <td><strong>{{ multa.livroTitulo }}</strong></td>
+              <td>{{ multa.dataGeracao | date: 'dd/MM/yyyy' }}</td>
+              <td class="numero">{{ multa.valor | currency }}</td>
+              <td class="acoes">
+                <button class="pequeno" (click)="pagar(multa)">Registrar pagamento</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="vazio">Nenhuma multa pendente</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   </section>
 }
 
 <section class="card">
-  <h2>Cadastrados</h2>
-  <table>
-    <thead>
-      <tr>
-        <th scope="col">Nome</th>
-        <th scope="col">E-mail</th>
-        <th scope="col">Status</th>
-        <th scope="col"><span class="sr-only">Ações</span></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (usuario of usuarios(); track usuario.id) {
+  <div class="card-cabecalho">
+    <h2>Cadastrados</h2>
+    <span class="contador">{{ usuarios().length }} usuário(s)</span>
+  </div>
+  <div class="tabela-container">
+    <table>
+      <thead>
         <tr>
-          <td>{{ usuario.nome }}</td>
-          <td>{{ usuario.email }}</td>
-          <td>
-            <span class="tag" [class.ATIVO]="usuario.ativo" [class.INATIVO]="!usuario.ativo">
-              {{ usuario.ativo ? 'Ativo' : 'Inativo' }}
-            </span>
-          </td>
-          <td class="acoes">
-            <button class="secundario pequeno" (click)="verSituacao(usuario.id)">Ver situação</button>
-            <button class="pequeno" [class.perigo]="usuario.ativo" (click)="alternarAtivo(usuario)">
-              {{ usuario.ativo ? 'Inativar' : 'Ativar' }}
-            </button>
-          </td>
+          <th scope="col">Usuário</th>
+          <th scope="col">Status</th>
+          <th scope="col"><span class="sr-only">Ações</span></th>
         </tr>
-      } @empty {
-        <tr>
-          <td colspan="4" class="vazio">Nenhum usuário cadastrado</td>
-        </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (usuario of usuarios(); track usuario.id) {
+          <tr>
+            <td>
+              <div class="pessoa">
+                <span class="avatar">{{ iniciais(usuario.nome) }}</span>
+                <div class="celula-principal">
+                  <strong>{{ usuario.nome }}</strong>
+                  <span>{{ usuario.email }}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="tag" [class.ATIVO]="usuario.ativo" [class.INATIVO]="!usuario.ativo">
+                {{ usuario.ativo ? 'Ativo' : 'Inativo' }}
+              </span>
+            </td>
+            <td class="acoes">
+              <button class="secundario pequeno" (click)="verSituacao(usuario.id)">Ver situação</button>
+              <button class="pequeno" [class.perigo]="usuario.ativo" [class.secundario]="!usuario.ativo" (click)="alternarAtivo(usuario)">
+                {{ usuario.ativo ? 'Inativar' : 'Ativar' }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3" class="vazio">Nenhum usuário cadastrado</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 </section>

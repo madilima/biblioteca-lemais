@@ -1,27 +1,18 @@
 import { Routes } from '@angular/router';
+import { Emprestimos } from './pages/emprestimos/emprestimos';
+import { Livros } from './pages/livros/livros';
+import { Multas } from './pages/multas/multas';
+import { Painel } from './pages/painel/painel';
+import { Usuarios } from './pages/usuarios/usuarios';
 
-// loadComponent carrega cada página sob demanda (o código só é baixado quando a rota é aberta).
+// As páginas vão no bundle principal (são poucas e pequenas). Assim a navegação pelo
+// menu nunca depende de baixar um arquivo novo do servidor no momento do clique.
 export const routes: Routes = [
-  { path: '', redirectTo: 'livros', pathMatch: 'full' },
-  {
-    path: 'livros',
-    title: 'Livros | Lê+',
-    loadComponent: () => import('./pages/livros/livros').then((m) => m.Livros),
-  },
-  {
-    path: 'usuarios',
-    title: 'Usuários | Lê+',
-    loadComponent: () => import('./pages/usuarios/usuarios').then((m) => m.Usuarios),
-  },
-  {
-    path: 'emprestimos',
-    title: 'Empréstimos | Lê+',
-    loadComponent: () => import('./pages/emprestimos/emprestimos').then((m) => m.Emprestimos),
-  },
-  {
-    path: 'multas',
-    title: 'Multas | Lê+',
-    loadComponent: () => import('./pages/multas/multas').then((m) => m.Multas),
-  },
-  { path: '**', redirectTo: 'livros' },
+  { path: '', redirectTo: 'painel', pathMatch: 'full' },
+  { path: 'painel', title: 'Painel | Lê+', component: Painel },
+  { path: 'livros', title: 'Livros | Lê+', component: Livros },
+  { path: 'usuarios', title: 'Usuários | Lê+', component: Usuarios },
+  { path: 'emprestimos', title: 'Empréstimos | Lê+', component: Emprestimos },
+  { path: 'multas', title: 'Multas | Lê+', component: Multas },
+  { path: '**', redirectTo: 'painel' },
 ];

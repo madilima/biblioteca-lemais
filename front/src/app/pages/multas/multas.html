@@ -1,63 +1,87 @@
-<h1>Multas</h1>
+<header class="pagina-cabecalho">
+  <div>
+    <h1>Multas</h1>
+    <p class="subtitulo">Multas geradas por devoluções em atraso e registro de pagamentos.</p>
+  </div>
+</header>
 
 <app-avisos [avisos]="avisos" />
 
+<section class="indicadores">
+  <article class="indicador">
+    <div class="indicador-topo">
+      Total pendente na lista
+      <span class="indicador-icone alerta"><app-icone nome="multas" /></span>
+    </div>
+    <div class="indicador-valor">{{ totalPendente() | currency }}</div>
+    <div class="indicador-rodape">{{ quantidadePendente() }} multa(s) aguardando pagamento</div>
+  </article>
+  <article class="indicador">
+    <div class="indicador-topo">
+      Como a multa é calculada
+      <span class="indicador-icone"><app-icone nome="alerta" /></span>
+    </div>
+    <div class="indicador-rodape">
+      Dias de atraso × valor diário da categoria (Comum R$ 0,50 · Didático R$ 1,00 · Raro R$ 3,00),
+      limitada a 30 dias. Com multa pendente, o usuário não pode pegar nem renovar livros.
+    </div>
+  </article>
+</section>
+
 <section class="card">
-  <div class="cabecalho-card">
+  <div class="card-cabecalho">
     <h2>Multas por atraso</h2>
-    <label>
-      Mostrar
-      <select name="filtroStatus" [(ngModel)]="filtroStatus" (ngModelChange)="carregar()">
-        <option value="PENDENTE">Pendentes</option>
-        <option value="PAGA">Pagas</option>
-        <option value="">Todas</option>
-      </select>
-    </label>
+    <div class="segmentos" role="group" aria-label="Filtrar por status">
+      @for (filtro of filtros; track filtro.valor) {
+        <button
+          type="button"
+          [class.ativo]="filtroStatus === filtro.valor"
+          [attr.aria-pressed]="filtroStatus === filtro.valor"
+          (click)="filtrar(filtro.valor)"
+        >
+          {{ filtro.rotulo }}
+        </button>
+      }
+    </div>
   </div>
 
-  @if (totalPendente() > 0) {
-    <p class="resumo">
-      <span>Total pendente na lista: <strong>{{ totalPendente() | currency }}</strong></span>
-    </p>
-  }
-
-  <table>
-    <thead>
-      <tr>
-        <th scope="col">Usuário</th>
-        <th scope="col">Livro</th>
-        <th scope="col">Gerada em</th>
-        <th scope="col">Valor</th>
-        <th scope="col">Status</th>
-        <th scope="col">Paga em</th>
-        <th scope="col"><span class="sr-only">Ações</span></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (multa of multas(); track multa.id) {
+  <div class="tabela-container">
+    <table>
+      <thead>
         <tr>
-          <td>{{ multa.usuarioNome }}</td>
-          <td>{{ multa.livroTitulo }}</td>
-          <td>{{ multa.dataGeracao | date: 'dd/MM/yyyy' }}</td>
-          <td class="numero">{{ multa.valor | currency }}</td>
-          <td><span class="tag" [class]="multa.status">{{ multa.status | rotulo }}</span></td>
-          <td>{{ multa.dataPagamento ? (multa.dataPagamento | date: 'dd/MM/yyyy') : '-' }}</td>
-          <td class="acoes">
-            @if (multa.status === 'PENDENTE') {
-              <button class="pequeno" (click)="pagar(multa)">Registrar pagamento</button>
-            }
-          </td>
+          <th scope="col">Usuário</th>
+          <th scope="col">Gerada em</th>
+          <th scope="col">Status</th>
+          <th scope="col">Paga em</th>
+          <th scope="col" class="numero">Valor</th>
+          <th scope="col"><span class="sr-only">Ações</span></th>
         </tr>
-      } @empty {
-        <tr>
-          <td colspan="7" class="vazio">Nenhuma multa encontrada</td>
-        </tr>
-      }
-    </tbody>
-  </table>
-  <p class="ajuda">
-    Multa = dias de atraso × valor diário da categoria (Comum R$ 0,50 · Didático R$ 1,00 · Raro
-    R$ 3,00), limitada a 30 dias. Enquanto houver multa pendente, o usuário não pode pegar nem renovar
-    livros.
-  </p>
+      </thead>
+      <tbody>
+        @for (multa of multas(); track multa.id) {
+          <tr>
+            <td>
+              <div class="celula-principal">
+                <strong>{{ multa.usuarioNome }}</strong>
+                <span>{{ multa.livroTitulo }}</span>
+              </div>
+            </td>
+            <td>{{ multa.dataGeracao | date: 'dd/MM/yyyy' }}</td>
+            <td><span class="tag" [class]="multa.status">{{ multa.status | rotulo }}</span></td>
+            <td>{{ multa.dataPagamento ? (multa.dataPagamento | date: 'dd/MM/yyyy') : '—' }}</td>
+            <td class="numero"><strong>{{ multa.valor | currency }}</strong></td>
+            <td class="acoes">
+              @if (multa.status === 'PENDENTE') {
+                <button class="pequeno" (click)="pagar(multa)">Registrar pagamento</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="vazio">Nenhuma multa encontrada</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 </section>

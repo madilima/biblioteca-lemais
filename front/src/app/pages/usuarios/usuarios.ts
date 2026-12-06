@@ -6,6 +6,7 @@ import { Observable } from 'rxjs';
 import { ApiService } from '../../api.service';
 import { Emprestimo, Multa, Usuario, UsuarioSituacao } from '../../models';
 import { Avisos, PainelAvisos } from '../../shared/avisos';
+import { Icone } from '../../shared/icone';
 import { emReais } from '../../shared/formatos';
 import { RotuloPipe } from '../../shared/rotulo.pipe';
 
@@ -14,7 +15,7 @@ import { RotuloPipe } from '../../shared/rotulo.pipe';
  * (livros em mãos, multas pendentes e se pode pegar outro livro).
  */
 @Component({
-  imports: [CurrencyPipe, DatePipe, FormsModule, PainelAvisos, RotuloPipe],
+  imports: [CurrencyPipe, DatePipe, FormsModule, Icone, PainelAvisos, RotuloPipe],
   selector: 'app-usuarios',
   templateUrl: './usuarios.html',
 })
@@ -26,6 +27,7 @@ export class Usuarios implements OnInit {
   // Situação do usuário selecionado; null = nenhum selecionado.
   protected readonly situacao = signal<UsuarioSituacao | null>(null);
 
+  protected readonly formularioAberto = signal(false);
   protected novo = { nome: '', email: '' };
 
   ngOnInit(): void {
@@ -37,6 +39,7 @@ export class Usuarios implements OnInit {
       next: (usuario) => {
         this.avisos.ok(`${usuario.nome} cadastrado(a)`);
         this.novo = { nome: '', email: '' };
+        this.formularioAberto.set(false);
         this.carregarUsuarios();
         this.verSituacao(usuario.id);
       },
@@ -46,12 +49,23 @@ export class Usuarios implements OnInit {
 
   protected verSituacao(id: number): void {
     this.api.situacaoUsuario(id).subscribe({
-      next: (situacao) => this.situacao.set(situacao),
+      next: (situacao) => {
+        this.situacao.set(situacao);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
       error: (erro) => {
         this.situacao.set(null);
         this.avisos.falha(erro);
       },
     });
+  }
+
+  /** "Ana Souza" -> "AS", usado no avatar. */
+  protected iniciais(nome: string): string {
+    const partes = nome.trim().split(/\s+/);
+    const primeira = partes[0]?.[0] ?? '';
+    const ultima = partes.length > 1 ? partes[partes.length - 1][0] : '';
+    return (primeira + ultima).toUpperCase();
   }
 
   protected fecharSituacao(): void {

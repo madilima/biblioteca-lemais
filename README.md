@@ -6,6 +6,7 @@ Projeto feito para praticar **modelagem de domínio**, **regras de negócio** e 
 
 ## Funcionalidades
 
+- **Painel**: indicadores do dia (acervo, empréstimos em aberto, atrasos e multas pendentes), devoluções em atraso e próximas devoluções.
 - **Livros**: cadastro, edição, busca com filtros (título, ISBN, categoria e status) e remoção.
 - **Usuários**: cadastro, ativação/inativação e uma tela de situação com livros em mãos, multas pendentes e os motivos que impedem um novo empréstimo.
 - **Empréstimos**: retirada, renovação, devolução e histórico, com prazo definido pela categoria do livro.
@@ -17,7 +18,7 @@ Projeto feito para praticar **modelagem de domínio**, **regras de negócio** e 
 |---|---|
 | API | Java 17, Spring Boot 4 (Web MVC, Data JPA, Validation), Lombok |
 | Banco | PostgreSQL 17 (Docker), Flyway para versionar o schema, H2 para testes e para rodar sem Docker |
-| Front | Angular 22 (componentes standalone, signals, lazy loading) |
+| Front | Angular 22 (componentes standalone, signals), layout de painel administrativo com menu lateral e fonte Inter |
 | Qualidade | JUnit 5 + AssertJ (domínio), MockMvc (integração), collection do Postman, GitHub Actions |
 
 ## Modelo de domínio

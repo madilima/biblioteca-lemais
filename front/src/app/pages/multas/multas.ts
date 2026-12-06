@@ -4,12 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../api.service';
 import { Multa, StatusMulta } from '../../models';
 import { Avisos, PainelAvisos } from '../../shared/avisos';
+import { Icone } from '../../shared/icone';
 import { emReais } from '../../shared/formatos';
 import { RotuloPipe } from '../../shared/rotulo.pipe';
 
 /** Página /multas: multas geradas por devoluções em atraso e registro de pagamento. */
 @Component({
-  imports: [CurrencyPipe, DatePipe, FormsModule, PainelAvisos, RotuloPipe],
+  imports: [CurrencyPipe, DatePipe, FormsModule, Icone, PainelAvisos, RotuloPipe],
   selector: 'app-multas',
   templateUrl: './multas.html',
 })
@@ -28,6 +29,21 @@ export class Multas implements OnInit {
   );
 
   ngOnInit(): void {
+    this.carregar();
+  }
+
+  protected readonly filtros: { valor: '' | StatusMulta; rotulo: string }[] = [
+    { valor: 'PENDENTE', rotulo: 'Pendentes' },
+    { valor: 'PAGA', rotulo: 'Pagas' },
+    { valor: '', rotulo: 'Todas' },
+  ];
+
+  protected readonly quantidadePendente = computed(
+    () => this.multas().filter((multa) => multa.status === 'PENDENTE').length,
+  );
+
+  protected filtrar(status: '' | StatusMulta): void {
+    this.filtroStatus = status;
     this.carregar();
   }
 

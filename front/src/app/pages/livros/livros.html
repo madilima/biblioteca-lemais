@@ -1,67 +1,89 @@
-<h1>Livros</h1>
+<header class="pagina-cabecalho">
+  <div>
+    <h1>Livros</h1>
+    <p class="subtitulo">Cadastre, edite e acompanhe o status de cada livro do acervo.</p>
+  </div>
+  @if (!formularioAberto()) {
+    <button (click)="novo()"><app-icone nome="mais" [tamanho]="16" /> Novo livro</button>
+  }
+</header>
 
 <app-avisos [avisos]="avisos" />
 
-<section class="card">
-  <h2>{{ editandoId() === null ? 'Novo livro' : 'Editar livro' }}</h2>
-  <form class="linha" (ngSubmit)="salvar()">
-    <label>
-      Título
-      <input name="titulo" [(ngModel)]="formulario.titulo" required />
-    </label>
-    <label>
-      Autor
-      <input name="autor" [(ngModel)]="formulario.autor" required />
-    </label>
-    <label>
-      ISBN
-      <!-- O ISBN não pode ser alterado depois do cadastro. -->
-      <input
-        name="isbn"
-        [(ngModel)]="formulario.isbn"
-        [disabled]="editandoId() !== null"
-        placeholder="10 ou 13 dígitos"
-        inputmode="numeric"
-      />
-    </label>
-    <label>
-      Categoria
-      <select name="categoria" [(ngModel)]="formulario.categoria" [disabled]="editandoEmprestado">
-        @for (categoria of categorias; track categoria) {
-          <option [value]="categoria">{{ categoria | rotulo }}</option>
+@if (formularioAberto()) {
+  <section class="card">
+    <div class="card-cabecalho">
+      <div>
+        <h2>{{ editandoId() === null ? 'Novo livro' : 'Editar livro' }}</h2>
+        <p>
+          {{ editandoId() === null ? 'Todo livro novo entra como disponível.' : 'O ISBN não pode ser alterado.' }}
+        </p>
+      </div>
+    </div>
+    <form class="card-conteudo" (ngSubmit)="salvar()">
+      <div class="campos">
+        <label>
+          Título
+          <input name="titulo" [(ngModel)]="formulario.titulo" required placeholder="Ex.: Dom Casmurro" />
+        </label>
+        <label>
+          Autor
+          <input name="autor" [(ngModel)]="formulario.autor" required placeholder="Ex.: Machado de Assis" />
+        </label>
+        <label>
+          ISBN
+          <input
+            name="isbn"
+            [(ngModel)]="formulario.isbn"
+            [disabled]="editandoId() !== null"
+            placeholder="10 ou 13 dígitos"
+            inputmode="numeric"
+          />
+        </label>
+        <label>
+          Categoria
+          <select name="categoria" [(ngModel)]="formulario.categoria" [disabled]="editandoEmprestado">
+            @for (categoria of categorias; track categoria) {
+              <option [value]="categoria">{{ categoria | rotulo }}</option>
+            }
+          </select>
+        </label>
+        @if (editandoId() !== null) {
+          <label>
+            Status
+            <select name="status" [(ngModel)]="formulario.status" [disabled]="editandoEmprestado">
+              @for (status of editandoEmprestado ? statusLivro : statusEditaveis; track status) {
+                <option [value]="status">{{ status | rotulo }}</option>
+              }
+            </select>
+          </label>
         }
-      </select>
-    </label>
-    @if (editandoId() !== null) {
-      <label>
-        Status
-        <select name="status" [(ngModel)]="formulario.status" [disabled]="editandoEmprestado">
-          @for (status of editandoEmprestado ? statusLivro : statusEditaveis; track status) {
-            <option [value]="status">{{ status | rotulo }}</option>
-          }
-        </select>
-      </label>
-    }
-    <button type="submit">Salvar</button>
-    @if (editandoId() !== null) {
-      <button type="button" class="secundario" (click)="cancelar()">Cancelar</button>
-    }
-  </form>
-  @if (editandoEmprestado) {
-    <p class="ajuda">Livro emprestado: categoria e status só podem mudar depois da devolução.</p>
-  }
-</section>
+      </div>
+      @if (editandoEmprestado) {
+        <p class="ajuda">Livro emprestado: categoria e status só podem mudar depois da devolução.</p>
+      }
+      <div class="acoes-formulario">
+        <button type="button" class="secundario" (click)="cancelar()">Cancelar</button>
+        <button type="submit">{{ editandoId() === null ? 'Cadastrar livro' : 'Salvar alterações' }}</button>
+      </div>
+    </form>
+  </section>
+}
 
 <section class="card">
-  <h2>Acervo</h2>
-  <form class="linha" (ngSubmit)="buscar()">
+  <div class="card-cabecalho">
+    <h2>Acervo</h2>
+    <span class="contador">{{ livros().length }} livro(s)</span>
+  </div>
+
+  <form class="filtros" (ngSubmit)="buscar()">
     <label>
       Título
-      <input name="filtroTitulo" [(ngModel)]="filtro.titulo" placeholder="parte do título" />
+      <input name="filtroTitulo" [(ngModel)]="filtro.titulo" placeholder="Buscar por título" />
     </label>
     <label>
       ISBN
-      <input name="filtroIsbn" [(ngModel)]="filtro.isbn" />
+      <input name="filtroIsbn" [(ngModel)]="filtro.isbn" placeholder="ISBN exato" />
     </label>
     <label>
       Categoria
@@ -81,39 +103,46 @@
         }
       </select>
     </label>
-    <button type="submit">Buscar</button>
-    <button type="button" class="secundario" (click)="limparFiltro()">Limpar</button>
+    <div class="filtros-acoes">
+      <button type="button" class="secundario" (click)="limparFiltro()">Limpar</button>
+      <button type="submit">Filtrar</button>
+    </div>
   </form>
 
-  <table>
-    <thead>
-      <tr>
-        <th scope="col">Título</th>
-        <th scope="col">Autor</th>
-        <th scope="col">ISBN</th>
-        <th scope="col">Categoria</th>
-        <th scope="col">Status</th>
-        <th scope="col"><span class="sr-only">Ações</span></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (livro of livros(); track livro.id) {
+  <div class="tabela-container">
+    <table>
+      <thead>
         <tr>
-          <td>{{ livro.titulo }}</td>
-          <td>{{ livro.autor }}</td>
-          <td>{{ livro.isbn }}</td>
-          <td>{{ livro.categoria | rotulo }}</td>
-          <td><span class="tag" [class]="livro.status">{{ livro.status | rotulo }}</span></td>
-          <td class="acoes">
-            <button class="secundario pequeno" (click)="editar(livro)">Editar</button>
-            <button class="perigo pequeno" (click)="remover(livro)">Remover</button>
-          </td>
+          <th scope="col">Livro</th>
+          <th scope="col">ISBN</th>
+          <th scope="col">Categoria</th>
+          <th scope="col">Status</th>
+          <th scope="col"><span class="sr-only">Ações</span></th>
         </tr>
-      } @empty {
-        <tr>
-          <td colspan="6" class="vazio">Nenhum livro encontrado</td>
-        </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (livro of livros(); track livro.id) {
+          <tr>
+            <td>
+              <div class="celula-principal">
+                <strong>{{ livro.titulo }}</strong>
+                <span>{{ livro.autor }}</span>
+              </div>
+            </td>
+            <td class="mono">{{ livro.isbn }}</td>
+            <td>{{ livro.categoria | rotulo }}</td>
+            <td><span class="tag" [class]="livro.status">{{ livro.status | rotulo }}</span></td>
+            <td class="acoes">
+              <button class="secundario pequeno" (click)="editar(livro)">Editar</button>
+              <button class="perigo pequeno" (click)="remover(livro)">Remover</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="vazio">Nenhum livro encontrado com esses filtros</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 </section>

@@ -1,0 +1,129 @@
+<header class="pagina-cabecalho">
+  <div>
+    <h1>Painel</h1>
+    <p class="subtitulo">Visão geral da biblioteca em {{ hoje | date: "d 'de' MMMM 'de' y" }}</p>
+  </div>
+  <a class="botao" routerLink="/emprestimos">Novo empréstimo</a>
+</header>
+
+<app-avisos [avisos]="avisos" />
+
+<section class="indicadores" [attr.aria-busy]="carregando()">
+  <article class="indicador">
+    <div class="indicador-topo">
+      Livros no acervo
+      <span class="indicador-icone"><app-icone nome="livros" /></span>
+    </div>
+    <div class="indicador-valor">{{ totalLivros() }}</div>
+    <div class="indicador-rodape">{{ livrosDisponiveis() }} disponíveis · {{ ocupacao() }}% emprestado</div>
+    <div class="barra" role="presentation"><span [style.width.%]="ocupacao()"></span></div>
+  </article>
+
+  <article class="indicador">
+    <div class="indicador-topo">
+      Empréstimos em aberto
+      <span class="indicador-icone sucesso"><app-icone nome="emprestimos" /></span>
+    </div>
+    <div class="indicador-valor">{{ totalEmprestimos() }}</div>
+    <div class="indicador-rodape">{{ proximasDevolucoes().length }} vencem em breve</div>
+  </article>
+
+  <article class="indicador">
+    <div class="indicador-topo">
+      Devoluções em atraso
+      <span class="indicador-icone perigo"><app-icone nome="alerta" /></span>
+    </div>
+    <div class="indicador-valor">{{ atrasados().length }}</div>
+    <div class="indicador-rodape">
+      {{ atrasados().length ? 'Usuários bloqueados até devolver' : 'Nenhum atraso hoje' }}
+    </div>
+  </article>
+
+  <article class="indicador">
+    <div class="indicador-topo">
+      Multas pendentes
+      <span class="indicador-icone alerta"><app-icone nome="multas" /></span>
+    </div>
+    <div class="indicador-valor">{{ valorMultas() | currency }}</div>
+    <div class="indicador-rodape">
+      {{ quantidadeMultas() }} multa(s) · {{ usuariosAtivos() }} de {{ totalUsuarios() }} usuários ativos
+    </div>
+  </article>
+</section>
+
+<div class="grade-2">
+  <section class="card">
+    <div class="card-cabecalho">
+      <div>
+        <h2>Devoluções em atraso</h2>
+        <p>Multa prevista se o livro for devolvido hoje</p>
+      </div>
+      <a class="botao secundario pequeno" routerLink="/emprestimos">Ver todos</a>
+    </div>
+    <div class="tabela-container">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Livro</th>
+            <th scope="col">Atraso</th>
+            <th scope="col" class="numero">Multa</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (emprestimo of atrasados(); track emprestimo.id) {
+            <tr>
+              <td>
+                <div class="celula-principal">
+                  <strong>{{ emprestimo.livroTitulo }}</strong>
+                  <span>{{ emprestimo.usuarioNome }}</span>
+                </div>
+              </td>
+              <td><span class="tag EM_ATRASO">{{ emprestimo.diasAtraso }} dia(s)</span></td>
+              <td class="numero">{{ emprestimo.multa | currency }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="3" class="vazio">Nenhuma devolução em atraso</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-cabecalho">
+      <div>
+        <h2>Próximas devoluções</h2>
+        <p>Empréstimos em dia, do prazo mais próximo ao mais distante</p>
+      </div>
+    </div>
+    <div class="tabela-container">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Livro</th>
+            <th scope="col">Devolver até</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (emprestimo of proximasDevolucoes(); track emprestimo.id) {
+            <tr>
+              <td>
+                <div class="celula-principal">
+                  <strong>{{ emprestimo.livroTitulo }}</strong>
+                  <span>{{ emprestimo.usuarioNome }}</span>
+                </div>
+              </td>
+              <td>{{ emprestimo.dataPrevistaDevolucao | date: 'dd/MM/yyyy' }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="2" class="vazio">Nenhum empréstimo em dia no momento</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

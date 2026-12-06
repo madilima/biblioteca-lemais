@@ -4,12 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../api.service';
 import { Emprestimo, Livro, StatusEmprestimo, Usuario } from '../../models';
 import { Avisos, PainelAvisos } from '../../shared/avisos';
+import { Icone } from '../../shared/icone';
 import { emData, emReais } from '../../shared/formatos';
 import { RotuloPipe } from '../../shared/rotulo.pipe';
 
 /** Página /emprestimos: registrar empréstimos, renovar, devolver e consultar o histórico. */
 @Component({
-  imports: [CurrencyPipe, DatePipe, FormsModule, PainelAvisos, RotuloPipe],
+  imports: [CurrencyPipe, DatePipe, FormsModule, Icone, PainelAvisos, RotuloPipe],
   selector: 'app-emprestimos',
   templateUrl: './emprestimos.html',
 })
@@ -73,6 +74,17 @@ export class Emprestimos implements OnInit {
       },
       error: (erro) => this.avisos.falha(erro),
     });
+  }
+
+  protected readonly filtros: { valor: '' | StatusEmprestimo; rotulo: string }[] = [
+    { valor: 'EM_ABERTO', rotulo: 'Em aberto' },
+    { valor: 'CONCLUIDO', rotulo: 'Concluídos' },
+    { valor: '', rotulo: 'Todos' },
+  ];
+
+  protected filtrar(status: '' | StatusEmprestimo): void {
+    this.filtroStatus = status;
+    this.carregarEmprestimos();
   }
 
   protected carregarEmprestimos(): void {

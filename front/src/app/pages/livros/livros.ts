@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../api.service';
 import { Categoria, CATEGORIAS, Livro, LivroFiltro, STATUS_LIVRO, StatusLivro } from '../../models';
 import { Avisos, PainelAvisos } from '../../shared/avisos';
+import { Icone } from '../../shared/icone';
 import { RotuloPipe } from '../../shared/rotulo.pipe';
 
 /**
@@ -10,7 +11,7 @@ import { RotuloPipe } from '../../shared/rotulo.pipe';
  * O mesmo formulário serve para "novo" e "editar": editandoId null = cadastrando.
  */
 @Component({
-  imports: [FormsModule, PainelAvisos, RotuloPipe],
+  imports: [FormsModule, Icone, PainelAvisos, RotuloPipe],
   selector: 'app-livros',
   templateUrl: './livros.html',
 })
@@ -25,6 +26,7 @@ export class Livros implements OnInit {
 
   protected readonly livros = signal<Livro[]>([]);
   protected readonly editandoId = signal<number | null>(null);
+  protected readonly formularioAberto = signal(false);
   protected editandoEmprestado = false;
 
   protected filtro = this.filtroVazio();
@@ -51,13 +53,20 @@ export class Livros implements OnInit {
     this.formulario = { titulo, autor, isbn, categoria, status };
     this.editandoEmprestado = livro.status === 'EMPRESTADO';
     this.editandoId.set(livro.id);
+    this.formularioAberto.set(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  protected novo(): void {
+    this.cancelar();
+    this.formularioAberto.set(true);
   }
 
   protected cancelar(): void {
     this.formulario = this.formularioVazio();
     this.editandoEmprestado = false;
     this.editandoId.set(null);
+    this.formularioAberto.set(false);
   }
 
   protected salvar(): void {
