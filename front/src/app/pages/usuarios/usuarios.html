@@ -1,0 +1,147 @@
+<h1>Usuários</h1>
+
+<app-avisos [avisos]="avisos" />
+
+<section class="card">
+  <h2>Novo usuário</h2>
+  <form class="linha" (ngSubmit)="cadastrar()">
+    <label>
+      Nome
+      <input name="nome" [(ngModel)]="novo.nome" required />
+    </label>
+    <label>
+      E-mail
+      <input name="email" type="email" [(ngModel)]="novo.email" required />
+    </label>
+    <button type="submit">Cadastrar</button>
+  </form>
+</section>
+
+@if (situacao(); as situacao) {
+  <section class="card">
+    <div class="cabecalho-card">
+      <h2>Situação de {{ situacao.usuario.nome }}</h2>
+      <button class="secundario pequeno" (click)="fecharSituacao()">Fechar</button>
+    </div>
+
+    <div class="resumo">
+      <span>{{ situacao.usuario.email }}</span>
+      <span>Multas pendentes: <strong>{{ situacao.totalMultasPendentes | currency }}</strong></span>
+      <span>Multa prevista se devolver hoje: <strong>{{ situacao.multaPrevista | currency }}</strong></span>
+    </div>
+
+    @if (situacao.podeEmprestar) {
+      <p><span class="tag DISPONIVEL">Pode pegar livros emprestados</span></p>
+    } @else {
+      <p><span class="tag EM_ATRASO">Não pode pegar livros emprestados</span></p>
+      <ul class="impedimentos">
+        @for (impedimento of situacao.impedimentos; track impedimento) {
+          <li>{{ impedimento }}</li>
+        }
+      </ul>
+    }
+
+    <h3>Livros em mãos</h3>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Livro</th>
+          <th scope="col">Retirada</th>
+          <th scope="col">Devolver até</th>
+          <th scope="col">Situação</th>
+          <th scope="col">Multa prevista</th>
+          <th scope="col"><span class="sr-only">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (emprestimo of situacao.emprestimosEmAberto; track emprestimo.id) {
+          <tr>
+            <td>{{ emprestimo.livroTitulo }}</td>
+            <td>{{ emprestimo.dataRetirada | date: 'dd/MM/yyyy' }}</td>
+            <td>{{ emprestimo.dataPrevistaDevolucao | date: 'dd/MM/yyyy' }}</td>
+            <td>
+              <span class="tag" [class]="emprestimo.situacao">{{ emprestimo.situacao | rotulo }}</span>
+              @if (emprestimo.diasAtraso > 0) {
+                <small> {{ emprestimo.diasAtraso }} dia(s)</small>
+              }
+            </td>
+            <td class="numero">{{ emprestimo.multa | currency }}</td>
+            <td class="acoes">
+              <button class="secundario pequeno" (click)="renovar(emprestimo)">Renovar</button>
+              <button class="pequeno" (click)="devolver(emprestimo)">Devolver</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="vazio">Nenhum livro em mãos</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <h3>Multas pendentes</h3>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Livro</th>
+          <th scope="col">Gerada em</th>
+          <th scope="col">Valor</th>
+          <th scope="col"><span class="sr-only">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (multa of situacao.multasPendentes; track multa.id) {
+          <tr>
+            <td>{{ multa.livroTitulo }}</td>
+            <td>{{ multa.dataGeracao | date: 'dd/MM/yyyy' }}</td>
+            <td class="numero">{{ multa.valor | currency }}</td>
+            <td class="acoes">
+              <button class="pequeno" (click)="pagar(multa)">Registrar pagamento</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="vazio">Nenhuma multa pendente</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}
+
+<section class="card">
+  <h2>Cadastrados</h2>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Nome</th>
+        <th scope="col">E-mail</th>
+        <th scope="col">Status</th>
+        <th scope="col"><span class="sr-only">Ações</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (usuario of usuarios(); track usuario.id) {
+        <tr>
+          <td>{{ usuario.nome }}</td>
+          <td>{{ usuario.email }}</td>
+          <td>
+            <span class="tag" [class.ATIVO]="usuario.ativo" [class.INATIVO]="!usuario.ativo">
+              {{ usuario.ativo ? 'Ativo' : 'Inativo' }}
+            </span>
+          </td>
+          <td class="acoes">
+            <button class="secundario pequeno" (click)="verSituacao(usuario.id)">Ver situação</button>
+            <button class="pequeno" [class.perigo]="usuario.ativo" (click)="alternarAtivo(usuario)">
+              {{ usuario.ativo ? 'Inativar' : 'Ativar' }}
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4" class="vazio">Nenhum usuário cadastrado</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>

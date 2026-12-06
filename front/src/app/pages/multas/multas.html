@@ -1,0 +1,63 @@
+<h1>Multas</h1>
+
+<app-avisos [avisos]="avisos" />
+
+<section class="card">
+  <div class="cabecalho-card">
+    <h2>Multas por atraso</h2>
+    <label>
+      Mostrar
+      <select name="filtroStatus" [(ngModel)]="filtroStatus" (ngModelChange)="carregar()">
+        <option value="PENDENTE">Pendentes</option>
+        <option value="PAGA">Pagas</option>
+        <option value="">Todas</option>
+      </select>
+    </label>
+  </div>
+
+  @if (totalPendente() > 0) {
+    <p class="resumo">
+      <span>Total pendente na lista: <strong>{{ totalPendente() | currency }}</strong></span>
+    </p>
+  }
+
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Usuário</th>
+        <th scope="col">Livro</th>
+        <th scope="col">Gerada em</th>
+        <th scope="col">Valor</th>
+        <th scope="col">Status</th>
+        <th scope="col">Paga em</th>
+        <th scope="col"><span class="sr-only">Ações</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (multa of multas(); track multa.id) {
+        <tr>
+          <td>{{ multa.usuarioNome }}</td>
+          <td>{{ multa.livroTitulo }}</td>
+          <td>{{ multa.dataGeracao | date: 'dd/MM/yyyy' }}</td>
+          <td class="numero">{{ multa.valor | currency }}</td>
+          <td><span class="tag" [class]="multa.status">{{ multa.status | rotulo }}</span></td>
+          <td>{{ multa.dataPagamento ? (multa.dataPagamento | date: 'dd/MM/yyyy') : '-' }}</td>
+          <td class="acoes">
+            @if (multa.status === 'PENDENTE') {
+              <button class="pequeno" (click)="pagar(multa)">Registrar pagamento</button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="7" class="vazio">Nenhuma multa encontrada</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <p class="ajuda">
+    Multa = dias de atraso × valor diário da categoria (Comum R$ 0,50 · Didático R$ 1,00 · Raro
+    R$ 3,00), limitada a 30 dias. Enquanto houver multa pendente, o usuário não pode pegar nem renovar
+    livros.
+  </p>
+</section>

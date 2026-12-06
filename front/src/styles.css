@@ -1,0 +1,261 @@
+:root {
+  --creme: #ede5dc;
+  --papel: #f7f2ec;
+  --fae-fruit: #d97352;
+  --opal: #6850ad;
+  --blood-bargain: #6b0733;
+  --thorn-crown: #2d1036;
+  --lilas: #cfc4ea;
+  --pessego: #f0bfa9;
+  --areia: #d6cabd;
+  --borda: 2px solid var(--thorn-crown);
+  --sombra: 4px 4px 0 var(--thorn-crown);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--creme);
+  color: var(--thorn-crown);
+  font-family: 'Lexend', sans-serif;
+  font-size: 15px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: 'Federant', serif;
+  font-weight: 400;
+  margin: 0 0 16px;
+}
+
+h1 {
+  font-size: 40px;
+  text-align: center;
+}
+
+h2 {
+  font-size: 26px;
+}
+
+h3 {
+  font-size: 20px;
+  margin-top: 24px;
+}
+
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+
+.card {
+  background: var(--papel);
+  border: var(--borda);
+  box-shadow: var(--sombra);
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.cabecalho-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cabecalho-card h2 {
+  margin: 0;
+}
+
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+input,
+select {
+  font: inherit;
+  padding: 8px 10px;
+  border: var(--borda);
+  background: #fff;
+  color: var(--thorn-crown);
+  min-width: 160px;
+}
+
+input:disabled,
+select:disabled {
+  background: var(--areia);
+  cursor: not-allowed;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 16px;
+  border: var(--borda);
+  box-shadow: 2px 2px 0 var(--thorn-crown);
+  background: var(--fae-fruit);
+  color: var(--thorn-crown);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+button:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+button.secundario {
+  background: var(--papel);
+}
+
+button.perigo {
+  background: var(--blood-bargain);
+  color: var(--creme);
+}
+
+button.pequeno {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--areia);
+  vertical-align: middle;
+}
+
+th {
+  font-size: 13px;
+  color: var(--opal);
+}
+
+td.acoes {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+td.numero {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1.5px solid var(--thorn-crown);
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--creme);
+  white-space: nowrap;
+}
+
+.tag.DISPONIVEL,
+.tag.EM_DIA,
+.tag.PAGA,
+.tag.ATIVO {
+  background: var(--lilas);
+}
+
+.tag.EMPRESTADO,
+.tag.EM_ABERTO,
+.tag.PENDENTE {
+  background: var(--pessego);
+}
+
+.tag.INATIVO,
+.tag.CONCLUIDO {
+  background: var(--areia);
+}
+
+.tag.EM_ATRASO {
+  background: var(--blood-bargain);
+  color: var(--creme);
+}
+
+.mensagem {
+  padding: 10px 14px;
+  border: var(--borda);
+  margin: 0 0 20px;
+  background: var(--lilas);
+}
+
+.mensagem.erro {
+  background: var(--blood-bargain);
+  color: var(--creme);
+}
+
+.vazio,
+.ajuda {
+  color: var(--opal);
+}
+
+.ajuda {
+  font-size: 13px;
+  margin: 8px 0 0;
+}
+
+.resumo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin-bottom: 8px;
+}
+
+/* Texto lido por leitores de tela, mas invisível na tela. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.impedimentos {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: var(--blood-bargain);
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  input,
+  select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .linha > * {
+    flex: 1 1 100%;
+  }
+}

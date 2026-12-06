@@ -1,0 +1,102 @@
+<h1>Empréstimos</h1>
+
+<app-avisos [avisos]="avisos" />
+
+<section class="card">
+  <h2>Novo empréstimo</h2>
+  <form class="linha" (ngSubmit)="emprestar()">
+    <label>
+      Livro
+      <!-- [ngValue] mantém o tipo do valor: o id continua número e null continua null. -->
+      <select name="livroId" [(ngModel)]="livroId">
+        <option [ngValue]="null">Selecione</option>
+        @for (livro of livrosDisponiveis(); track livro.id) {
+          <option [ngValue]="livro.id">{{ livro.titulo }} ({{ livro.categoria | rotulo }})</option>
+        }
+      </select>
+    </label>
+    <label>
+      Usuário
+      <select name="usuarioId" [(ngModel)]="usuarioId">
+        <option [ngValue]="null">Selecione</option>
+        @for (usuario of usuariosAtivos(); track usuario.id) {
+          <option [ngValue]="usuario.id">{{ usuario.nome }}</option>
+        }
+      </select>
+    </label>
+    <button type="submit">Emprestar</button>
+  </form>
+  <p class="ajuda">
+    Prazos: Comum 14 dias · Didático 7 dias · Raro 3 dias (não renovável). Cada empréstimo pode ser
+    renovado uma vez, antes de vencer.
+  </p>
+</section>
+
+<section class="card">
+  <div class="cabecalho-card">
+    <h2>Histórico</h2>
+    <label>
+      Mostrar
+      <select name="filtroStatus" [(ngModel)]="filtroStatus" (ngModelChange)="carregarEmprestimos()">
+        <option value="EM_ABERTO">Em aberto</option>
+        <option value="CONCLUIDO">Concluídos</option>
+        <option value="">Todos</option>
+      </select>
+    </label>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Livro</th>
+        <th scope="col">Usuário</th>
+        <th scope="col">Retirada</th>
+        <th scope="col">Devolver até</th>
+        <th scope="col">Devolução</th>
+        <th scope="col">Situação</th>
+        <th scope="col">Multa</th>
+        <th scope="col"><span class="sr-only">Ações</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (emprestimo of emprestimos(); track emprestimo.id) {
+        <tr>
+          <td>{{ emprestimo.livroTitulo }}</td>
+          <td>{{ emprestimo.usuarioNome }}</td>
+          <td>{{ emprestimo.dataRetirada | date: 'dd/MM/yyyy' }}</td>
+          <td>
+            {{ emprestimo.dataPrevistaDevolucao | date: 'dd/MM/yyyy' }}
+            @if (emprestimo.renovacoes > 0) {
+              <small>(renovado)</small>
+            }
+          </td>
+          <td>
+            @if (emprestimo.dataDevolucao) {
+              {{ emprestimo.dataDevolucao | date: 'dd/MM/yyyy' }}
+            } @else {
+              <span class="tag EM_ABERTO">Em aberto</span>
+            }
+          </td>
+          <td>
+            <span class="tag" [class]="emprestimo.situacao">{{ emprestimo.situacao | rotulo }}</span>
+            @if (emprestimo.diasAtraso > 0) {
+              <small> {{ emprestimo.diasAtraso }} dia(s)</small>
+            }
+          </td>
+          <td class="numero">{{ emprestimo.multa > 0 ? (emprestimo.multa | currency) : '-' }}</td>
+          <td class="acoes">
+            @if (emprestimo.status === 'EM_ABERTO') {
+              <button class="secundario pequeno" (click)="renovar(emprestimo)">Renovar</button>
+              <button class="pequeno" (click)="devolver(emprestimo)">Devolver</button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="8" class="vazio">Nenhum empréstimo encontrado</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <p class="ajuda">Para empréstimos em aberto, a multa mostrada é quanto seria cobrado se o livro fosse devolvido hoje.</p>
+</section>
