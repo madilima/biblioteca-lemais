@@ -2,46 +2,124 @@
    Lê+ — design system
    Tokens (cores, raios, sombras) + componentes reutilizados
    pelas páginas: cards, formulários, botões, tabelas, badges.
+
+   Dois temas, escolhidos pelo atributo data-tema do <html>
+   (ver index.html e shared/tema.ts):
+   - claro:  Off white #fdfcf8, Ivory #f3f0e9, Nude #e3dbcc,
+             Obsidian #101010
+   - escuro: Smoky Black #11120d, Olive Drab #565449,
+             Bone #d8cfbc, Floral White #fffbf4
    ========================================================= */
 
 :root {
+  color-scheme: light;
+
   /* Superfícies */
-  --fundo: #f4f5f9;
-  --superficie: #ffffff;
-  --superficie-suave: #f9fafb;
-  --borda: #e4e7ec;
-  --borda-forte: #d0d5dd;
+  --fundo: #f3f0e9;
+  --superficie: #fdfcf8;
+  --superficie-suave: #f8f6f0;
+  --borda: #e3dbcc;
+  --borda-forte: #c6bdab;
 
   /* Texto */
-  --texto: #101828;
-  --texto-secundario: #475467;
-  --texto-suave: #667085;
+  --texto: #101010;
+  --texto-secundario: #3d3a34;
+  --texto-suave: #67625a;
 
   /* Marca */
-  --primaria: #4f46e5;
-  --primaria-escura: #4338ca;
-  --primaria-suave: #eef2ff;
-  --primaria-texto: #3730a3;
+  --primaria: #101010;
+  --primaria-escura: #2b2a27;
+  --primaria-suave: #e3dbcc;
+  --primaria-texto: #101010;
+  --sobre-primaria: #fdfcf8;
 
   /* Estados */
-  --sucesso: #067647;
-  --sucesso-suave: #ecfdf3;
-  --alerta: #b54708;
-  --alerta-suave: #fffaeb;
-  --perigo: #b42318;
-  --perigo-suave: #fef3f2;
-  --neutro: #344054;
-  --neutro-suave: #f2f4f7;
+  --sucesso: #1e6b47;
+  --sucesso-suave: #e4f1e8;
+  --sucesso-borda: #b5d8c1;
+  --alerta: #94480b;
+  --alerta-suave: #fbefd9;
+  --perigo: #a32a22;
+  --perigo-suave: #fae9e6;
+  --perigo-borda: #f0c3bc;
+  --neutro: #33302a;
+  --neutro-suave: #ece8df;
+
+  /* Segmento selecionado no filtro em abas */
+  --segmento-ativo: var(--superficie);
 
   /* Menu lateral */
-  --menu-fundo: #0f1222;
-  --menu-texto: #a4a7b8;
-  --menu-ativo: #ffffff;
+  --menu-fundo: #101010;
+  --menu-texto: #c2baab;
+  --menu-ativo: #fdfcf8;
+  --menu-rotulo: #8c8679;
+  --menu-icone-ativo: #e3dbcc;
+  --menu-item-ativo: rgba(227, 219, 204, 0.14);
+  --menu-item-hover: rgba(253, 252, 248, 0.06);
+  --menu-rodape-fundo: rgba(253, 252, 248, 0.06);
+
+  /* Fontes (Google Fonts, carregadas em index.html)
+     - texto:  Inter, para tudo que é lido em volume (tabelas, formulários, menu)
+     - titulo: Contrail One, títulos de página, card e seção
+     - numero: Kite One, valores: números dos indicadores e a coluna de
+               valores em reais das tabelas (td.numero)
+     - marca:  Bangers, só no nome "Lê+" do menu */
+  --fonte-texto: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fonte-titulo: 'Contrail One', 'Inter', system-ui, sans-serif;
+  --fonte-numero: 'Kite One', 'Inter', system-ui, sans-serif;
+  --fonte-marca: 'Bangers', 'Inter', system-ui, sans-serif;
 
   --raio: 12px;
   --raio-pequeno: 8px;
-  --sombra: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
-  --foco: 0 0 0 4px rgba(79, 70, 229, 0.18);
+  --sombra: 0 1px 2px rgba(16, 16, 16, 0.06), 0 1px 3px rgba(16, 16, 16, 0.08);
+  --sombra-controle: 0 1px 2px rgba(16, 16, 16, 0.05);
+  --foco: 0 0 0 4px #e3dbcc;
+}
+
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+
+  --fundo: #11120d;
+  --superficie: #1a1b15;
+  --superficie-suave: #21221b;
+  --borda: #2f3028;
+  --borda-forte: #4f4d44;
+
+  --texto: #fffbf4;
+  --texto-secundario: #d8cfbc;
+  --texto-suave: #9e988a;
+
+  --primaria: #d8cfbc;
+  --primaria-escura: #fffbf4;
+  --primaria-suave: #565449;
+  --primaria-texto: #fffbf4;
+  --sobre-primaria: #11120d;
+
+  --sucesso: #9fd3ae;
+  --sucesso-suave: #172619;
+  --sucesso-borda: #2f4d37;
+  --alerta: #e6bb72;
+  --alerta-suave: #2a2210;
+  --perigo: #f0a39a;
+  --perigo-suave: #3b1613;
+  --perigo-borda: #6e2a23;
+  --neutro: #e6dfd0;
+  --neutro-suave: #282921;
+
+  --segmento-ativo: #3a3a32;
+
+  --menu-fundo: #24241e;
+  --menu-texto: #d8cfbc;
+  --menu-ativo: #fffbf4;
+  --menu-rotulo: #99937f;
+  --menu-icone-ativo: #d8cfbc;
+  --menu-item-ativo: rgba(216, 207, 188, 0.14);
+  --menu-item-hover: rgba(255, 251, 244, 0.06);
+  --menu-rodape-fundo: rgba(255, 251, 244, 0.06);
+
+  --sombra: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.5);
+  --sombra-controle: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --foco: 0 0 0 4px rgba(216, 207, 188, 0.35);
 }
 
 * {
@@ -56,7 +134,7 @@ body {
 body {
   background: var(--fundo);
   color: var(--texto);
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: var(--fonte-texto);
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -67,22 +145,22 @@ h2,
 h3 {
   margin: 0;
   color: var(--texto);
-  letter-spacing: -0.01em;
+  font-family: var(--fonte-titulo);
+  font-weight: 400;
+  letter-spacing: 0.01em;
 }
 
 h1 {
-  font-size: 26px;
-  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.25;
 }
 
 h2 {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 18px;
 }
 
 h3 {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
 }
 
 a {
@@ -171,7 +249,7 @@ select {
   border-radius: var(--raio-pequeno);
   background: var(--superficie);
   color: var(--texto);
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  box-shadow: var(--sombra-controle);
   transition:
     border-color 0.15s,
     box-shadow 0.15s;
@@ -244,8 +322,8 @@ button,
   border: 1px solid var(--primaria);
   border-radius: var(--raio-pequeno);
   background: var(--primaria);
-  color: #fff;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  color: var(--sobre-primaria);
+  box-shadow: var(--sombra-controle);
   cursor: pointer;
   white-space: nowrap;
   transition:
@@ -280,7 +358,7 @@ button.secundario:hover,
 
 button.perigo {
   background: var(--superficie);
-  border-color: #fecdca;
+  border-color: var(--perigo-borda);
   color: var(--perigo);
 }
 
@@ -331,7 +409,7 @@ button.pequeno,
 }
 
 .segmentos button.ativo {
-  background: var(--superficie);
+  background: var(--segmento-ativo);
   color: var(--texto);
   box-shadow: var(--sombra);
 }
@@ -398,6 +476,26 @@ th.numero {
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+/* Valores (número e símbolo juntos, ex.: "R$ 21,00") na fonte de valores. */
+td.numero,
+.valor {
+  font-family: var(--fonte-numero);
+}
+
+td.numero {
+  color: var(--texto);
+}
+
+/* "R$" e o número não se separam na quebra de linha. */
+.valor {
+  white-space: nowrap;
+}
+
+/* Kite One só tem peso 400: sem negrito sintético. */
+td.numero strong {
+  font-weight: 400;
 }
 
 td.vazio {
@@ -520,7 +618,7 @@ td.vazio {
   gap: 10px;
   margin: 0 0 20px;
   padding: 12px 16px;
-  border: 1px solid #abefc6;
+  border: 1px solid var(--sucesso-borda);
   border-radius: var(--raio-pequeno);
   background: var(--sucesso-suave);
   color: var(--sucesso);
@@ -528,7 +626,7 @@ td.vazio {
 }
 
 .mensagem.erro {
-  border-color: #fecdca;
+  border-color: var(--perigo-borda);
   background: var(--perigo-suave);
   color: var(--perigo);
 }
@@ -592,10 +690,16 @@ td.vazio {
 
 .indicador-valor {
   margin-top: 12px;
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-family: var(--fonte-numero);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.3;
   font-variant-numeric: tabular-nums;
+}
+
+/* Complemento em texto ao lado do número ("de 3") volta para a fonte de texto. */
+.indicador-valor .detalhe {
+  font-family: var(--fonte-texto);
 }
 
 .indicador-rodape {

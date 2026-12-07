@@ -18,7 +18,7 @@ Projeto feito para praticar **modelagem de domínio**, **regras de negócio** e 
 |---|---|
 | API | Java 17, Spring Boot 4 (Web MVC, Data JPA, Validation), Lombok |
 | Banco | PostgreSQL 17 (Docker), Flyway para versionar o schema, H2 para testes e para rodar sem Docker |
-| Front | Angular 22 (componentes standalone, signals), layout de painel administrativo com menu lateral e fonte Inter |
+| Front | Angular 22 (componentes standalone, signals), layout de painel administrativo com menu lateral, fonte Inter e temas claro e escuro |
 | Qualidade | JUnit 5 + AssertJ (domínio), MockMvc (integração), collection do Postman, GitHub Actions |
 
 ## Modelo de domínio

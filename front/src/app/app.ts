@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Icone, NomeIcone } from './shared/icone';
+import { Logo } from './shared/logo';
+import { TemaService } from './shared/tema';
 
 interface ItemMenu {
   rota: string;
@@ -10,7 +12,7 @@ interface ItemMenu {
 
 /** Layout fixo: menu lateral + área de conteúdo onde cada página é desenhada. */
 @Component({
-  imports: [Icone, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [Icone, Logo, RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-root',
   styles: `
     .layout {
@@ -39,17 +41,8 @@ interface ItemMenu {
       text-decoration: none;
     }
 
-    .marca-simbolo {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      color: #fff;
-      font-weight: 700;
-      font-size: 15px;
+    .marca app-logo {
+      color: var(--menu-ativo);
     }
 
     .marca-nome {
@@ -59,8 +52,12 @@ interface ItemMenu {
     }
 
     .marca-nome strong {
-      color: #fff;
-      font-size: 17px;
+      color: var(--menu-ativo);
+      font-family: var(--fonte-marca);
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: 0.04em;
     }
 
     .marca-nome small {
@@ -75,7 +72,7 @@ interface ItemMenu {
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: #6b6f85;
+      color: var(--menu-rotulo);
     }
 
     nav {
@@ -99,32 +96,77 @@ interface ItemMenu {
     }
 
     nav a:hover {
-      background: rgba(255, 255, 255, 0.06);
-      color: #fff;
+      background: var(--menu-item-hover);
+      color: var(--menu-ativo);
     }
 
     nav a.ativo {
-      background: rgba(99, 102, 241, 0.18);
+      background: var(--menu-item-ativo);
       color: var(--menu-ativo);
     }
 
     nav a.ativo app-icone {
-      color: #a5b4fc;
+      color: var(--menu-icone-ativo);
+    }
+
+    .menu-base {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: auto;
     }
 
     .menu-rodape {
-      margin-top: auto;
       padding: 12px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--menu-rodape-fundo);
       font-size: 12px;
       line-height: 1.5;
     }
 
     .menu-rodape strong {
       display: block;
-      color: #fff;
+      color: var(--menu-ativo);
       font-weight: 500;
+    }
+
+    /* Escolha de tema: [Claro | Escuro], na paleta do menu. */
+    .tema {
+      display: flex;
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--raio-pequeno);
+      background: var(--menu-rodape-fundo);
+    }
+
+    .tema button {
+      flex: 1;
+      height: 30px;
+      padding: 0 10px;
+      border: none;
+      background: transparent;
+      color: var(--menu-texto);
+      box-shadow: none;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .tema button:hover {
+      background: var(--menu-item-hover);
+      color: var(--menu-ativo);
+    }
+
+    .tema button.ativo {
+      background: var(--menu-item-ativo);
+      color: var(--menu-ativo);
+    }
+
+    .tema button.ativo app-icone {
+      color: var(--menu-icone-ativo);
+    }
+
+    .tema button:focus-visible {
+      box-shadow: var(--foco);
     }
 
     .conteudo {
@@ -160,6 +202,20 @@ interface ItemMenu {
         display: none;
       }
 
+      .menu-base {
+        margin: 0 0 0 auto;
+      }
+
+      /* Só os ícones de sol e lua; o nome continua para leitores de tela. */
+      .tema-nome {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
       nav {
         flex-direction: row;
       }
@@ -177,7 +233,7 @@ interface ItemMenu {
     <div class="layout">
       <aside class="menu">
         <a class="marca" routerLink="/painel" aria-label="Lê+ — painel">
-          <span class="marca-simbolo">L+</span>
+          <app-logo [tamanho]="40" />
           <span class="marca-nome">
             <strong>Lê+</strong>
             <small>Gestão de biblioteca</small>
@@ -196,9 +252,32 @@ interface ItemMenu {
           </nav>
         </div>
 
-        <div class="menu-rodape">
-          <strong>Regras de empréstimo</strong>
-          Até 3 livros por usuário · 1 renovação · multa limitada a 30 dias
+        <div class="menu-base">
+          <div class="menu-rodape">
+            <strong>Regras de empréstimo</strong>
+            Até 3 livros por usuário · 1 renovação · multa limitada a 30 dias
+          </div>
+
+          <div class="tema" role="group" aria-label="Tema da interface">
+            <button
+              type="button"
+              [class.ativo]="tema.atual() === 'claro'"
+              [attr.aria-pressed]="tema.atual() === 'claro'"
+              (click)="tema.escolher('claro')"
+            >
+              <app-icone nome="sol" [tamanho]="16" />
+              <span class="tema-nome">Claro</span>
+            </button>
+            <button
+              type="button"
+              [class.ativo]="tema.atual() === 'escuro'"
+              [attr.aria-pressed]="tema.atual() === 'escuro'"
+              (click)="tema.escolher('escuro')"
+            >
+              <app-icone nome="lua" [tamanho]="16" />
+              <span class="tema-nome">Escuro</span>
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -211,6 +290,8 @@ interface ItemMenu {
   `,
 })
 export class App {
+  protected readonly tema = inject(TemaService);
+
   protected readonly menu: ItemMenu[] = [
     { rota: '/painel', rotulo: 'Painel', icone: 'painel' },
     { rota: '/livros', rotulo: 'Livros', icone: 'livros' },
