@@ -12,6 +12,18 @@ Projeto feito para praticar **modelagem de domínio**, **regras de negócio** e 
 - **Empréstimos**: retirada, renovação, devolução e histórico, com prazo definido pela categoria do livro.
 - **Multas**: geradas automaticamente na devolução com atraso e quitadas pelo registro de pagamento.
 
+## Prints
+
+![Painel com livros no acervo, empréstimos em aberto, devoluções em atraso e multas pendentes](docs/prints/painel.png)
+
+| Livros | Usuários |
+|---|---|
+| ![Acervo com filtros por título, ISBN, categoria e status de cada livro](docs/prints/livros.png) | ![Leitores cadastrados com status ativo ou inativo](docs/prints/usuarios.png) |
+
+| Empréstimos | Multas |
+|---|---|
+| ![Novo empréstimo e histórico com um empréstimo em atraso e a multa prevista](docs/prints/emprestimos.png) | ![Multas por atraso com o total pendente e como a multa é calculada](docs/prints/multas.png) |
+
 ## Tecnologias
 
 | Camada | Tecnologias |
